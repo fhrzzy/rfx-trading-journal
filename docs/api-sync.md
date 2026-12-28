@@ -1,46 +1,52 @@
-# MT5 VPS sync API (v0.2)
+# RFX MT5 Investor Sync (design v0.3)
 
-## Connector request
+## Goal
 
-POST /v1/sync/{account_id} with Authorization: Bearer <connector-token> and JSON:
+The Android user links an MT5 account with broker, exact server name, login number, and investor (read-only) password. RFX backend validates the credentials through a supported MT5 adapter, imports deal history, and refreshes account data. The Android app never connects to the broker directly and never receives the stored password back.
 
-~~~json
-{
-  "history_cursor": "2026-12-29T00:00:00Z",
-  "account": {"login":"demo-account","server":"broker-server","currency":"USD",
-              "balance":10000.0,"equity":10025.5,"margin":100.0,"free_margin":9925.5},
-  "deals": [{"ticket":123456,"position_id":123450,"symbol":"XAUUSD","type":"buy",
-             "volume":0.01,"price":2620.5,"profit":4.2,"commission":-0.1,
-             "swap":0.0,"time":"2026-12-29T03:15:00Z"}],
-  "orders": [],
-  "positions": []
-}
-~~~
+## Important technical constraint
 
-Tickets are stored as strings. Deals and orders are upserted by (account_id, ticket),
-so replaying an overlapping history window does not create duplicates. Partial closes
-remain separate deal tickets and can be grouped by position_id. The positions array
-is a complete current snapshot and replaces the previous snapshot for that account.
+An MT5 investor password is an access level, not a universal REST API. A generic FastAPI server cannot fetch account deals merely because it has the login and investor password. RFX needs one of:
 
-## Authentication
+1. A server-side MT5 terminal plus a supported local adapter. This does not require the user's PC or an EA, but it does require a compatible always-on server runtime.
+2. An official broker account-data API explicitly supported by the broker.
+3. An external hosted MT5 connector service. This must be separately evaluated for cost, data security, and read-only scope; paid services are not acceptable as a default for this project.
 
-For one development connector, set RFX_CONNECTOR_TOKEN to a long random secret.
-For multiple accounts, set RFX_CONNECTOR_TOKENS to comma-separated account_id=token
-pairs. When the mapping is set, it takes precedence over the single-token fallback.
-Never commit real tokens.
+Do not implement a fake "connected" state or claim HFM compatibility before a real demo-account test.
 
-## VPS deployment notes
+## Proposed account-link API
 
-- Run MT5 Desktop and the connector EA on Windows VPS; keep the terminal logged in.
-- Configure the EA to send HTTPS requests to the public API endpoint.
-- Use a reverse proxy with TLS, firewall restrictions, backups, and token rotation.
-- Use a demo account first. This endpoint is ingestion-only and cannot execute trades.
-- This scaffold uses SQLite. A public multi-user service should move to PostgreSQL
-  and add migrations, account ownership, retention, and operational monitoring.
+- `POST /v1/accounts` — submit broker, server, login, and investor password over HTTPS; validate before saving.
+- `GET /v1/accounts` — list linked accounts with masked login, connection status, and last sync time.
+- `POST /v1/accounts/{account_id}/sync` — request a sync if the server runtime is available.
+- `DELETE /v1/accounts/{account_id}` — unlink and delete encrypted credentials.
+- `GET /v1/accounts/{account_id}/deals` — paginated normalized deal history.
+- `GET /v1/accounts/{account_id}/snapshot` — current balance, equity, margin, positions, and pending orders.
 
-## Current limitation
+These are design endpoints only; they are not implemented yet.
 
-The API contract is implemented as an initial backend milestone. The MQL5 EA,
-durable sync cursor/retry queue, Android client, VPS deployment automation, and
-end-to-end testing against a live MT5 terminal are still pending. This is not yet
-a working 24/7 production sync service.
+## Normalized deal model
+
+Each deal should include:
+- ticket and position identifier
+- symbol, deal type, entry/exit classification
+- volume, price, profit, commission, swap, fee, net P/L
+- broker execution time (stored UTC)
+- optional comment and magic number
+
+Use (account_id, ticket) as the idempotency key. Partial closes remain separate deals and can be grouped by position identifier. Keep deal history separate from current open-position snapshots.
+
+## Security requirements
+
+- Investor password only; never ask for the master password.
+- TLS for every public request.
+- Encrypt credentials at rest using a managed secret/key outside the database.
+- Never log request bodies containing credentials.
+- Mask account numbers in logs and app screens.
+- Rate-limit login attempts and protect account-link endpoints against abuse.
+- Delete encrypted credentials when an account is unlinked.
+- Do not expose any trade execution endpoint.
+
+## Existing implementation
+
+The existing `POST /v1/sync/{account_id}` endpoint is an ingestion scaffold for an external connector/EA and remains available for development. It does not perform investor-password login itself. The account-link endpoints and MT5 investor adapter described above are planned work, not working functionality.
