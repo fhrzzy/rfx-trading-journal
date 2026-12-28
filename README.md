@@ -2,7 +2,7 @@
 
 A free, open-source trading journal for MT5 traders. The project is being built in stages, starting with a reliable MT5 data connector and a local-first journal.
 
-> **Status:** Initial project scaffold. The Android app, backend, and MT5 Expert Advisor are not yet release-ready.
+> **Status:** Initial project scaffold. The Android app and MT5 Expert Advisor are not yet release-ready; backend ingestion is an early scaffold, not production-ready.
 
 ## Project goals
 
@@ -27,14 +27,14 @@ MT5 Android cannot run Expert Advisors. Automatic MT5 synchronization therefore 
 
 ## Repository layout
 
-- `backend/` — FastAPI service and database models.
+- `backend/` — FastAPI service with authenticated MT5 sync ingestion (SQLite scaffold).
 - `mt5/` — MQL5 connector EA.
 - `mobile/` — Flutter Android client (scaffold to follow).
 - `docs/` — architecture, setup, API, and sync documentation.
 
 ## Development milestones
 
-1. Define data contract and secure ingestion API.
+1. [In progress] Define data contract and secure ingestion API (initial endpoint implemented).
 2. Implement MT5 connector, account registration, and reliable sync.
 3. Build local-first Android journal and dashboard.
 4. Add analytics, calendar, strategy and psychology trackers.
@@ -54,7 +54,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-API health endpoint: `GET /health`.
+API health endpoint: `GET /health`. Sync endpoint: `POST /v1/sync/{account_id}`. See [docs/api-sync.md](docs/api-sync.md) for the request contract and VPS notes.
 
 ## Safety and limitations
 
