@@ -1,52 +1,53 @@
 # RFX Trading Journal
 
-A free, open-source MT5 trading journal planned as an Android APK built with Flutter.
+A free, open-source trading journal planned as an Android APK built with Flutter.
 
-> **Status:** Early development. The FastAPI backend has an initial authenticated MT5 sync ingestion endpoint and SQLite persistence scaffold. The MQL5 Connector EA and Flutter Android app are not yet implemented or release-ready.
+> **Status:** Early development. The current APK source contains a local/manual journal UI. The FastAPI service has an initial authenticated ingestion scaffold. MT5 investor-password login, server-side MT5 adapter, encrypted account linking, and production Auto-Sync are not implemented yet.
 
-## Goals
+## Product direction
 
-- Import MT5 deals, orders, open positions, and account snapshots.
-- Make sync idempotent and recoverable, including partial closes and reconnects.
-- Provide journal, dashboard, analytics, calendar, strategy and psychology tracking.
-- Support multiple MT5 accounts without storing broker master passwords.
-- Keep the software free and open-source, with no mandatory subscription.
+The preferred user experience is:
+- Android APK only for the trader.
+- Link MT5 using broker, exact server, account number, and investor (read-only) password.
+- No EA and no personal PC required for the user.
+- Automatically import deals and refresh journal statistics when the backend connector is available.
+- Never request the MT5 master password and never execute trades.
 
-## Architecture
+## Important limitation
+
+An investor password is read-only access, not a universal broker REST API. A backend still needs a compatible server-side MT5 runtime/adapter or an official broker data API. This can remove the user's PC and EA, but it does not automatically remove server hosting. A reliable, always-on MT5 runtime has not yet been verified as free. RFX will not claim free 24/7 Auto-Sync until it has been tested without hidden trials or future billing.
+
+## Planned architecture
 
 ```text
-MT5 Desktop on PC or hosted Windows VPS
-  -> RFX Connector EA (.mq5)
-  -> HTTPS authenticated Sync API
-  -> FastAPI backend + database
-  -> RFX Android APK (Flutter)
+RFX Android APK
+  -> HTTPS RFX Backend
+  -> server-side MT5 Investor Adapter (read-only)
+  -> broker MT5 server
+  -> normalized history and snapshots
+  -> database
+  -> Android journal and analytics
 ```
 
-Installing RFX on Android does not itself connect to MT5. Automatic sync needs an MT5 runtime with the RFX EA (or a future supported broker/server integration). MT5 Android cannot run Expert Advisors.
+The existing EA ingestion endpoint is retained as an optional technical fallback, not the primary connection path.
 
-## Zero-cost policy
+## Features
 
-Manual history import is the no-hosting fallback. For 24/7 cloud Auto-Sync, RFX will evaluate free hosting options, but will not promise permanently free Windows VPS capacity until compatibility, uptime, trial limits, and billing requirements are verified. The software itself will not require a paid subscription.
+- Manual trade journal and local dashboard.
+- Planned: automatic MT5 deal history sync, open positions, balance/equity snapshots.
+- Planned: XAUUSD analytics, session WIB, strategy tagging (SMC/ICT), notes and psychology tracking.
+- Planned: multi-account support, backup/restore, and sync recovery.
 
 ## Repository
 
-- `backend/` — FastAPI ingestion API and SQLite development persistence.
-- `docs/` — architecture and sync protocol.
-- `mt5/` — planned MQL5 Connector EA.
-- `mobile/` — planned Flutter Android APK.
+- `backend/` — FastAPI ingestion scaffold.
+- `docs/` — architecture and investor-sync contract.
+- `mobile/` — Flutter Android APK source.
+- `mt5/` — optional legacy EA connector path, if present.
 
-## Milestones
+## Development
 
-1. [In progress] Secure sync API and data contract.
-2. Build and test the MT5 Connector EA using a demo account.
-3. Build the Flutter Android app shell and manual import flow.
-4. Add journal, dashboard, analytics, calendar, strategy and psychology tools.
-5. Evaluate free hosting for optional cloud Auto-Sync.
-6. Test recovery, security, backups, and release readiness.
-
-## Backend quick start
-
-Requirements: Python 3.11+.
+Backend requirements: Python 3.11+.
 
 ```bash
 cd backend
@@ -58,16 +59,13 @@ uvicorn app.main:app --reload
 ```
 
 - Health: `GET /health`
-- Sync ingestion: `POST /v1/sync/{account_id}`
-- API contract: [docs/api-sync.md](docs/api-sync.md)
+- Legacy connector ingestion: `POST /v1/sync/{account_id}`
+- Investor sync design: [docs/api-sync.md](docs/api-sync.md)
 
-## Safety
+## Security
 
-- RFX is a journal and analytics tool, not a trade execution system.
 - Never send the MT5 master password to RFX.
+- Use investor/read-only access only.
+- Do not claim a connection is active until the broker login and first history import succeed.
 - Use a demo account during development and verify imported values against MT5.
-- Metrics are informational and do not guarantee trading outcomes.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+- RFX is a journal and analytics tool, not a trading bot.
