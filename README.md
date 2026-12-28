@@ -1,8 +1,8 @@
 # RFX Trading Journal
 
-A free, open-source MT5 trading journal designed as a responsive web app / Progressive Web App (PWA), accessible from Android, tablet, and desktop browsers.
+A free, open-source MT5 trading journal planned as an Android APK built with Flutter.
 
-> **Status:** Early development. The FastAPI backend has an initial authenticated MT5 sync ingestion endpoint and SQLite persistence scaffold. The MQL5 Connector EA and Web/PWA frontend are not yet implemented or release-ready.
+> **Status:** Early development. The FastAPI backend has an initial authenticated MT5 sync ingestion endpoint and SQLite persistence scaffold. The MQL5 Connector EA and Flutter Android app are not yet implemented or release-ready.
 
 ## Goals
 
@@ -19,10 +19,10 @@ MT5 Desktop on PC or hosted Windows VPS
   -> RFX Connector EA (.mq5)
   -> HTTPS authenticated Sync API
   -> FastAPI backend + database
-  -> RFX Web/PWA on Android or desktop
+  -> RFX Android APK (Flutter)
 ```
 
-Opening the RFX website on Android does not itself connect to MT5. Automatic sync needs an MT5 runtime with the RFX EA (or a future supported broker/server integration). MT5 Android cannot run Expert Advisors.
+Installing RFX on Android does not itself connect to MT5. Automatic sync needs an MT5 runtime with the RFX EA (or a future supported broker/server integration). MT5 Android cannot run Expert Advisors.
 
 ## Zero-cost policy
 
@@ -33,13 +33,13 @@ Manual history import is the no-hosting fallback. For 24/7 cloud Auto-Sync, RFX 
 - `backend/` — FastAPI ingestion API and SQLite development persistence.
 - `docs/` — architecture and sync protocol.
 - `mt5/` — planned MQL5 Connector EA.
-- `web/` — planned responsive PWA frontend.
+- `mobile/` — planned Flutter Android APK.
 
 ## Milestones
 
 1. [In progress] Secure sync API and data contract.
 2. Build and test the MT5 Connector EA using a demo account.
-3. Build the responsive Web/PWA and manual import flow.
+3. Build the Flutter Android app shell and manual import flow.
 4. Add journal, dashboard, analytics, calendar, strategy and psychology tools.
 5. Evaluate free hosting for optional cloud Auto-Sync.
 6. Test recovery, security, backups, and release readiness.
