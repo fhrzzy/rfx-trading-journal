@@ -42,3 +42,5 @@ class Empty extends StatelessWidget {const Empty(this.title,this.message,this.ic
 class Stat extends StatelessWidget {const Stat(this.label,this.value,[this.color=Colors.white]);final String label,value;final Color color;@override Widget build(BuildContext c)=>Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Row(children:[Expanded(child:Text(label,style:const TextStyle(color:muted,fontSize:12))),Text(value,style:TextStyle(color:color,fontWeight:FontWeight.w700))]));}
 class Week extends StatelessWidget {const Week(this.s,{super.key});final String s;@override Widget build(BuildContext c)=>Expanded(child:Center(child:Text(s,style:const TextStyle(color:muted,fontSize:8))));}
 class Setting extends StatelessWidget {const Setting(this.icon,this.title,this.sub);final IconData icon;final String title,sub;@override Widget build(BuildContext c)=>Row(children:[Icon(icon,color:green),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w700)),Text(sub,style:const TextStyle(color:muted,fontSize:11))]))]);}
+
+// RFX Android build verification.
